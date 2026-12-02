@@ -1,0 +1,6 @@
+spicetify-cli
+task-manager
+unityhub
+vscodium-bin
+yay
+yay-debug

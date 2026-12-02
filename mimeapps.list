@@ -1,0 +1,6 @@
+[Default Applications]
+x-scheme-handler/discord-460807638964371468=discord-460807638964371468.desktop
+x-scheme-handler/unityhub=unityhub.desktop
+
+[Added Associations]
+x-scheme-handler/unityhub=unityhub.desktop;

@@ -1,0 +1,45 @@
+# Deny-by-default. Only the paths re-included below are tracked, so a new
+# cache, log, browser profile or token file can never be committed by accident.
+/*
+!/.gitignore
+!/README.md
+!/install
+!/packages/
+!/home/
+!/local-share/
+
+# ── Live configuration worth keeping ─────────────────────────────────────
+!/auto-updates-policy/
+!/cava/
+!/darklyrc
+!/dolphinrc
+!/fastfetch/
+!/fish/
+!/fontconfig/
+!/gtk-3.0/
+!/gtk-4.0/
+!/hypr/
+!/kdeglobals
+!/kitty/
+!/mimeapps.list
+!/mpv/
+!/nothing/
+!/quickshell/
+!/scripts/
+!/spicetify/
+!/starship.toml
+!/theme/
+!/user-dirs.dirs
+!/user-dirs.locale
+!/xdg-desktop-portal/
+
+# ── Generated, machine-specific or secret material ───────────────────────
+**/*.bak-*
+**/*.bak
+**/__pycache__/
+**/*.pyc
+**/.DS_Store
+**/*.swp
+/nothing/backups/
+/nothing/mind.env
+/fish/fish_variables

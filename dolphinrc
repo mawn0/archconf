@@ -1,0 +1,27 @@
+[DetailsMode]
+PreviewSize=22
+
+[General]
+GlobalViewProps=true
+ShowFullPath=true
+ShowStatusBar=FullWidth
+Version=202
+ViewPropsTimestamp=2026,11,27,15,33,43.466
+
+[IconsMode]
+IconSize=96
+PreviewSize=128
+
+[InformationPanel]
+previewsShown=true
+showHovered=true
+
+[KFileDialog Settings]
+Places Icons Auto-resize=false
+Places Icons Static Size=28
+
+[MainWindow]
+MenuBar=Disabled
+
+[PlacesPanel]
+IconSize=28

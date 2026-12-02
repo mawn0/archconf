@@ -1,0 +1,233 @@
+#!/usr/bin/env bash
+# Bootstrap this Arch setup from the config repo.
+#
+#   ./install                packages + home dotfiles + assets + icon theme
+#   ./install --all          everything below
+#   ./install --packages     official + AUR package lists only
+#   ./install --files        dotfiles/assets/icon theme only
+#   ./install --theme        apply GTK/KDE/Spicetify/Vesktop/Zen themes
+#   ./install --session      install the SDDM "Nothing" session (sudo)
+#   ./install --deps         run the rice's curated scripts/install-deps.sh
+#   ./install --upgrade      full pacman -Syu before installing packages
+#   ./install --force-home   replace existing files in $HOME (backed up)
+#   ./install --yes          assume yes for prompts
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CONF="${XDG_CONFIG_HOME:-$HOME/.config}"
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
+PKG="$ROOT/packages"
+STAMP="$(date +%Y%m%d-%H%M%S)"
+
+DO_PACKAGES=0
+DO_FILES=0
+DO_THEME=0
+DO_SESSION=0
+DO_DEPS=0
+DO_UPGRADE=0
+FORCE_HOME=0
+ASSUME_YES=0
+EXPLICIT_PACKAGES=0
+EXPLICIT_FILES=0
+
+log()  { printf '\033[1m==>\033[0m %s\n' "$*"; }
+ok()   { printf '  \033[32mok\033[0m %s\n' "$*"; }
+warn() { printf '  \033[33mwarn\033[0m %s\n' "$*" >&2; }
+die()  { printf '\033[31merror:\033[0m %s\n' "$*" >&2; exit 1; }
+have() { command -v "$1" >/dev/null 2>&1; }
+
+ask_yn() {
+    local prompt=$1 default=${2:-n} reply
+    (( ASSUME_YES )) && return 0
+    [[ -t 0 ]] || return 1
+    if [[ $default == y ]]; then
+        read -r -p "$prompt [Y/n] " reply
+        [[ -z $reply || $reply =~ ^[Yy] ]]
+    else
+        read -r -p "$prompt [y/N] " reply
+        [[ $reply =~ ^[Yy] ]]
+    fi
+}
+
+usage() {
+    sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
+}
+
+for arg in "$@"; do
+    case "$arg" in
+        --packages) EXPLICIT_PACKAGES=1 ;;
+        --files)    EXPLICIT_FILES=1 ;;
+        --theme)    DO_THEME=1 ;;
+        --session)  DO_SESSION=1 ;;
+        --deps)     DO_DEPS=1 ;;
+        --upgrade)  DO_UPGRADE=1 ;;
+        --force-home) FORCE_HOME=1 ;;
+        --yes|-y)   ASSUME_YES=1 ;;
+        --all)
+            EXPLICIT_PACKAGES=1
+            EXPLICIT_FILES=1
+            DO_THEME=1
+            DO_SESSION=1
+            ;;
+        -h|--help)
+            usage
+            exit 0
+            ;;
+        *)
+            die "unknown option: $arg (try --help)"
+            ;;
+    esac
+done
+
+if (( EXPLICIT_PACKAGES || EXPLICIT_FILES )); then
+    DO_PACKAGES=$EXPLICIT_PACKAGES
+    DO_FILES=$EXPLICIT_FILES
+else
+    DO_PACKAGES=1
+    DO_FILES=1
+fi
+
+need_non_root() {
+    (( EUID == 0 )) && die "run this as your normal user, not root"
+}
+
+install_packages() {
+    need_non_root
+    [[ -f /etc/arch-release ]] || die "this installer targets Arch Linux"
+    have pacman || die "pacman not found"
+    have sudo || die "sudo not found"
+
+    if (( DO_UPGRADE )); then
+        log "Upgrading the system (pacman -Syu)"
+        sudo pacman -Syu --needed --noconfirm archlinux-keyring
+    else
+        log "Refreshing the keyring (no full upgrade)"
+        sudo pacman -S --needed --noconfirm archlinux-keyring
+    fi
+
+    log "Installing official packages"
+    [[ -f "$PKG/pacman-explicit.txt" ]] || die "missing $PKG/pacman-explicit.txt"
+    local p available=() missing=()
+    while IFS= read -r p; do
+        [[ -z $p || $p == \#* ]] && continue
+        if pacman -Si "$p" >/dev/null 2>&1; then
+            available+=("$p")
+        else
+            missing+=("$p")
+        fi
+    done < "$PKG/pacman-explicit.txt"
+    if ((${#missing[@]})); then
+        warn "not in the current sync DB, skipped: ${missing[*]}"
+    fi
+    if ((${#available[@]})); then
+        sudo pacman -S --needed --noconfirm "${available[@]}"
+    fi
+
+    [[ -s "$PKG/aur-explicit.txt" ]] || return 0
+    log "Installing AUR packages"
+    local helper=""
+    if have yay; then
+        helper=yay
+    elif have paru; then
+        helper=paru
+    else
+        warn "no AUR helper (yay/paru) found"
+        if ! ask_yn "Build and install yay from the AUR now?" y; then
+            warn "skipped AUR packages; install yay/paru and re-run --packages"
+            return 0
+        fi
+        sudo pacman -S --needed --noconfirm base-devel git
+        local work
+        work="$(mktemp -d)"
+        git clone --depth 1 https://aur.archlinux.org/yay.git "$work/yay"
+        ( cd "$work/yay" && makepkg -si --noconfirm )
+        rm -rf "$work"
+        helper=yay
+    fi
+    while IFS= read -r p; do
+        [[ -z $p || $p == \#* ]] && continue
+        "$helper" -S --needed --noconfirm "$p" || warn "could not install $p"
+    done < "$PKG/aur-explicit.txt"
+}
+
+install_files() {
+    if [[ -d "$ROOT/home" ]]; then
+        log "Installing home dotfiles and assets"
+        local src rel dest
+        while IFS= read -r -d '' src; do
+            rel="${src#"$ROOT/home/"}"
+            dest="$HOME/$rel"
+            if [[ -e "$dest" ]]; then
+                if cmp -s "$src" "$dest"; then
+                    ok "$dest (unchanged)"
+                elif (( FORCE_HOME )); then
+                    cp -a "$dest" "$dest.bak-$STAMP"
+                    cp -a "$src" "$dest"
+                    ok "$dest (old one: $dest.bak-$STAMP)"
+                else
+                    warn "kept existing $dest (use --force-home to replace)"
+                fi
+            else
+                mkdir -p "$(dirname "$dest")"
+                cp -a "$src" "$dest"
+                ok "$dest"
+            fi
+        done < <(find "$ROOT/home" -type f -print0)
+    fi
+
+    if [[ -d "$ROOT/local-share" ]]; then
+        log "Installing launchers and assets into $DATA"
+        local src rel dest
+        while IFS= read -r -d '' src; do
+            rel="${src#"$ROOT/local-share/"}"
+            dest="$DATA/$rel"
+            mkdir -p "$(dirname "$dest")"
+            cp -a "$src" "$dest"
+            ok "$dest"
+        done < <(find "$ROOT/local-share" -type f -print0)
+    fi
+
+    if [[ -x "$ROOT/scripts/apply-icon-theme.sh" && -f "$ROOT/theme/icons/Nothing/index.theme" ]]; then
+        log "Building the Nothing icon theme"
+        "$ROOT/scripts/apply-icon-theme.sh" || warn "icon theme step failed"
+    fi
+
+    if have update-desktop-database; then
+        update-desktop-database "$DATA/applications" >/dev/null 2>&1 || true
+    fi
+    if have gtk-update-icon-cache; then
+        gtk-update-icon-cache -f "$DATA/icons/hicolor" >/dev/null 2>&1 || true
+    fi
+}
+
+install_theme() {
+    log "Applying theme files"
+    local script
+    for script in apply-app-theme.sh apply-spicetify.sh \
+                  apply-vesktop-theme.sh apply-zen-theme.sh; do
+        if [[ -x "$ROOT/scripts/$script" ]]; then
+            "$ROOT/scripts/$script" || warn "$script failed"
+        fi
+    done
+}
+
+install_session() {
+    [[ -x "$ROOT/scripts/install-session.sh" ]] \
+        || die "missing $ROOT/scripts/install-session.sh"
+    need_non_root
+    log "Installing the SDDM Nothing session (needs sudo)"
+    sudo "$ROOT/scripts/install-session.sh"
+}
+
+(( DO_PACKAGES )) && install_packages
+(( DO_DEPS )) && "$ROOT/scripts/install-deps.sh"
+(( DO_FILES )) && install_files
+(( DO_THEME )) && install_theme
+(( DO_SESSION )) && install_session
+
+if [[ "$(realpath -m "$ROOT")" != "$(realpath -m "$CONF")" ]]; then
+    warn "the repo is at $ROOT, but live config is read from $CONF"
+    warn "copy this repo into $CONF before expecting the desktop config to apply"
+fi
+
+log "Done. Log out and back in (or reboot) to pick up the changes."
