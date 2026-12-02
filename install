@@ -152,6 +152,24 @@ install_packages() {
     done < "$PKG/aur-explicit.txt"
 }
 
+build_icon_theme() {
+    local dest="$DATA/icons/Nothing"
+    [[ -f "$ROOT/theme/icons/Nothing/index.theme" ]] || return 0
+    [[ -f "$ROOT/scripts/build-nothing-icons.py" ]] || return 0
+    if ! have python3; then
+        warn "python3 not found; skipped the Nothing icon theme"
+        return 0
+    fi
+    log "Building the Nothing icon theme"
+    mkdir -p "$dest"
+    install -m644 "$ROOT/theme/icons/Nothing/index.theme" "$dest/index.theme"
+    python3 "$ROOT/scripts/build-nothing-icons.py" "$dest" \
+        || warn "icon theme build failed"
+    if have gtk-update-icon-cache; then
+        gtk-update-icon-cache -f "$dest" >/dev/null 2>&1 || true
+    fi
+}
+
 install_files() {
     if [[ -d "$ROOT/home" ]]; then
         log "Installing home dotfiles and assets"
@@ -189,10 +207,12 @@ install_files() {
         done < <(find "$ROOT/local-share" -type f -print0)
     fi
 
-    if [[ -x "$ROOT/scripts/apply-icon-theme.sh" && -f "$ROOT/theme/icons/Nothing/index.theme" ]]; then
-        log "Building the Nothing icon theme"
-        "$ROOT/scripts/apply-icon-theme.sh" || warn "icon theme step failed"
+    if have dconf && [[ -f "$ROOT/dconf/archconf.ini" ]]; then
+        log "Loading dconf settings"
+        dconf load / < "$ROOT/dconf/archconf.ini" || warn "dconf load failed"
     fi
+
+    build_icon_theme
 
     if have update-desktop-database; then
         update-desktop-database "$DATA/applications" >/dev/null 2>&1 || true

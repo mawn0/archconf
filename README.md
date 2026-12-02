@@ -19,6 +19,7 @@ The repo is laid out as a live `~/.config` directory, so cloning it into
 | `theme/` | GTK/KDE/Spicetify/Vesktop/Zen theme sources |
 | `kitty/`, `fish/`, `fastfetch/`, `cava/`, `mpv/`, `fontconfig/` | App configs |
 | `gtk-3.0/`, `gtk-4.0/`, `kdeglobals`, `darklyrc`, `dolphinrc` | Look & feel |
+| `dconf/archconf.ini` | Portable text dump of the GTK/portal dconf settings |
 | `packages/` | Explicit pacman + AUR package lists from this machine |
 | `home/` | Optional home dotfiles and the lock-screen wallpaper |
 | `local-share/` | Launcher entries, Dolphin action and icon installed by the rice |
@@ -47,7 +48,7 @@ The repo is laid out as a live `~/.config` directory, so cloning it into
 4. Run the bootstrap:
 
    ```bash
-   ./install              # packages + home dotfiles + launchers + icon theme
+   ./install              # packages + home dotfiles + launchers + icon theme + dconf
    ./install --session    # optional: SDDM "Nothing" session + greeter theme
    ./install --theme      # optional: apply GTK/KDE/Spicetify/Vesktop/Zen themes
    ```
@@ -94,6 +95,7 @@ The `.gitignore` is deny-by-default. These are not in the repo on purpose:
 - `opencode/service.json` (contains a service password)
 - `nothing/mind.env`, `pulse/cookie`, KDE Connect keys
 - `dconf/user`, `fish/fish_variables`, session/telemetry/cache files
+  (the portable dconf dump lives at `dconf/archconf.ini` instead)
 - every `*.bak-*` backup created by the rice installers
 
 If you need one of these on a new machine, copy it by hand; do not commit it.

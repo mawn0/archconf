@@ -12,6 +12,7 @@
 !/auto-updates-policy/
 !/cava/
 !/darklyrc
+!/dconf/
 !/dolphinrc
 !/fastfetch/
 !/fish/
@@ -40,6 +41,7 @@
 **/*.pyc
 **/.DS_Store
 **/*.swp
+/dconf/user
 /nothing/backups/
 /nothing/mind.env
 /fish/fish_variables
