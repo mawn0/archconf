@@ -38,7 +38,7 @@ have() { command -v "$1" >/dev/null 2>&1; }
 
 ask_yn() {
     local prompt=$1 default=${2:-n} reply
-    (( ASSUME_YES )) && return 0
+    if (( ASSUME_YES )); then return 0; fi
     [[ -t 0 ]] || return 1
     if [[ $default == y ]]; then
         read -r -p "$prompt [Y/n] " reply
@@ -50,7 +50,7 @@ ask_yn() {
 }
 
 usage() {
-    sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 for arg in "$@"; do
@@ -88,7 +88,9 @@ else
 fi
 
 need_non_root() {
-    (( EUID == 0 )) && die "run this as your normal user, not root"
+    if (( EUID == 0 )); then
+        die "run this as your normal user, not root"
+    fi
 }
 
 install_packages() {
@@ -219,11 +221,11 @@ install_session() {
     sudo "$ROOT/scripts/install-session.sh"
 }
 
-(( DO_PACKAGES )) && install_packages
-(( DO_DEPS )) && "$ROOT/scripts/install-deps.sh"
-(( DO_FILES )) && install_files
-(( DO_THEME )) && install_theme
-(( DO_SESSION )) && install_session
+if (( DO_PACKAGES )); then install_packages; fi
+if (( DO_DEPS )); then "$ROOT/scripts/install-deps.sh"; fi
+if (( DO_FILES )); then install_files; fi
+if (( DO_THEME )); then install_theme; fi
+if (( DO_SESSION )); then install_session; fi
 
 if [[ "$(realpath -m "$ROOT")" != "$(realpath -m "$CONF")" ]]; then
     warn "the repo is at $ROOT, but live config is read from $CONF"
