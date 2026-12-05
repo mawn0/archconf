@@ -97,3 +97,90 @@ hl.config({
         workspace_swipe_create_new = true,
     },
 })
+
+--# Grid resize: hold SUPER + Y, then tap or hold an arrow
+--
+-- Each step grows the active window by one cell of a 4x4 monitor grid
+-- (a quarter of the screen's width or height). SUPER+Arrow on its own
+-- still focuses, so this only changes what happens while Y is down.
+--
+-- Floating windows are snapped to the next grid line and grow towards
+-- the arrow: Left/Up also move the window so the opposite edge stays put.
+-- Tiled windows grow their split in the requested axis.
+local GRID_COLS, GRID_ROWS = 4, 4
+
+local resizeDirs = {
+    { key = "Left",  focus = "l", dx = -1, dy = 0 },
+    { key = "Right", focus = "r", dx = 1,  dy = 0 },
+    { key = "Up",    focus = "u", dx = 0,  dy = -1 },
+    { key = "Down",  focus = "d", dx = 0,  dy = 1 },
+}
+
+local function nextGridLine(value, step)
+    return (math.floor(value / step) + 1) * step
+end
+
+local function resizeWindow(win, dir)
+    local mon = win.monitor or hl.get_active_monitor()
+    if not mon then return end
+
+    local stepX = math.max(1, math.floor(mon.width / GRID_COLS))
+    local stepY = math.max(1, math.floor(mon.height / GRID_ROWS))
+
+    if win.floating and win.size then
+        local size = win.size
+        local dx, dy = 0, 0
+
+        if dir.dx ~= 0 then
+            local target = math.min(mon.width, nextGridLine(size.x, stepX))
+            dx = target - size.x
+        end
+
+        if dir.dy ~= 0 then
+            local target = math.min(mon.height, nextGridLine(size.y, stepY))
+            dy = target - size.y
+        end
+
+        -- resize() grows the right/bottom edge. Move first when growing
+        -- left or up so the opposite edge stays where it is.
+        if dx > 0 then
+            if dir.dx < 0 then
+                hl.dispatch(hl.dsp.window.move({ x = -dx, y = 0, relative = true, window = win }))
+            end
+            hl.dispatch(hl.dsp.window.resize({ x = dx, y = 0, relative = true, window = win }))
+        end
+
+        if dy > 0 then
+            if dir.dy < 0 then
+                hl.dispatch(hl.dsp.window.move({ x = 0, y = -dy, relative = true, window = win }))
+            end
+            hl.dispatch(hl.dsp.window.resize({ x = 0, y = dy, relative = true, window = win }))
+        end
+
+        return
+    end
+
+    -- Tiled windows do not move; grow the split in the requested axis.
+    hl.dispatch(hl.dsp.window.resize({
+        x = dir.dx ~= 0 and stepX or 0,
+        y = dir.dy ~= 0 and stepY or 0,
+        relative = true,
+        window = win,
+    }))
+end
+
+for _, dir in ipairs(resizeDirs) do
+    local keys = mainMod .. " + " .. dir.key
+
+    -- Rebind the arrow so it can still focus normally when Y is not held.
+    hl.unbind(keys)
+    hl.bind(keys, function()
+        if hl.is_key_down("Y") then
+            local win = hl.get_active_window()
+            if win then resizeWindow(win, dir) end
+            return
+        end
+
+        hl.dispatch(hl.dsp.focus({ direction = dir.focus }))
+    end, { repeating = true })
+end
