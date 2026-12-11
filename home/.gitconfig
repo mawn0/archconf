@@ -1,4 +1,5 @@
+# Keep tokens in the desktop keyring instead of plaintext ~/.git-credentials.
 [credential]
-	helper = store
+	helper = libsecret
 [core]
 	pager = cat

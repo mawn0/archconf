@@ -45,3 +45,53 @@
 /nothing/backups/
 /nothing/mind.env
 /fish/fish_variables
+
+# The /home/ and /spicetify/ re-includes above are deliberately broad, so
+# keep explicit denies for credentials and session data. Without these, a
+# future `git add -A` would stage anything dropped into either directory.
+/home/.git-credentials
+/home/.netrc
+/home/.npmrc
+/home/.pypirc
+/home/.*history
+/home/.viminfo
+/home/.ssh/
+/home/.gnupg/
+/home/.aws/
+/home/.azure/
+/home/.kube/
+/home/.docker/
+/home/.password-store/
+/home/.local/share/keyrings/
+/home/**/*.pem
+/home/**/*.key
+/home/**/*.p12
+/home/**/*.pfx
+/home/**/*.kdbx
+/home/**/Cookies
+/home/**/Cookies-journal
+/home/**/Trust Tokens
+/home/**/Trust Tokens-journal
+/spicetify/**/Cookies
+/spicetify/**/Cookies-journal
+/spicetify/**/Trust Tokens
+/spicetify/**/Trust Tokens-journal
+/spicetify/**/*.pem
+/spicetify/**/*.key
+/spicetify/**/*.p12
+/spicetify/**/*.pfx
+/spicetify/**/*.kdbx
+
+# Already covered by /* today, but named here so a future re-include cannot
+# expose them by accident.
+/opencode/service.json
+/kdeconnect/
+/pulse/
+/VSCodium/
+/mozilla/
+/unityhub/
+/unity-hub/
+/unity3d/
+/JetBrains/
+/Cemu/
+/Cemu-LightGTK/
