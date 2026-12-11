@@ -38,9 +38,9 @@ Singleton {
     readonly property string endpoint: {
         const c = (Config.weatherCity || "").trim();
         const path = encodeURIComponent(c).replace(/%20/g, "+");
-        // English, because every other string in this shell is. wttr
-        // was answering in French, so the widgets read "PLUIE EPARSE A
-        // PROXIMITE" beside labels that said HIGH and LOW.
+        // English, because every other string in this shell is. wttr can
+        // answer in the system language, which put localized text beside
+        // labels that said HIGH and LOW.
         return "https://wttr.in/" + path + "?format=j1&lang=en";
     }
 
@@ -64,7 +64,7 @@ Singleton {
         // (empty text, nothing updates) - not a failure to warn about.
         quiet: true
         command: ["curl", "-sf", "--proto", "=https", "--proto-redir", "=https", "--max-time", "8",
-                  "-H", "Accept-Language: fr", root.endpoint]
+                  "-H", "Accept-Language: en", root.endpoint]
 
         stdout: StdioCollector {
             onStreamFinished: {

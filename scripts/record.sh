@@ -19,7 +19,7 @@ set -uo pipefail
 # The shell launching this may not export XDG_VIDEOS_DIR (it lives in
 # user-dirs.dirs, read by the login session, not by every child). Source
 # it so the files land where the file manager's "Videos" actually points
-# — on a French locale that is ~/Vidéos, not ~/Videos.
+# — on a localized system that may not be ~/Videos.
 if [[ -z "${XDG_VIDEOS_DIR:-}" && -f "$HOME/.config/user-dirs.dirs" ]]; then
     # shellcheck source=/dev/null
     source "$HOME/.config/user-dirs.dirs" 2>/dev/null || true

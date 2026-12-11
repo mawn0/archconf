@@ -35,8 +35,7 @@ The repo is laid out as a live `~/.config` directory, so cloning it into
 
 ## Fresh Arch install
 
-1. Boot a fresh Arch install and log in as your normal user (the same username
-   is easiest; a few paths contain `/home/mawn`).
+1. Boot a fresh Arch install and log in as your normal user.
 2. Make sure `git`, `base-devel` and `sudo` work.
 3. Put the repo at `~/.config`. On a brand-new account `~/.config` may already
    exist from skel files, so move it aside first:
@@ -88,25 +87,36 @@ The repo is laid out as a live `~/.config` directory, so cloning it into
 - **Home dotfiles are optional.** `home/` contains `.bashrc`, `.bash_profile`,
   `.gitconfig` and `Pictures/wallpapers/wallpapers.jpg`. Existing files are
   left alone unless you pass `--force-home`.
-- **Some paths are user-specific.** Hyprlock points at
-  `~/Pictures/wallpapers/wallpapers.jpg`, and Spicetify's `prefs_path` is a
-  `/home/mawn/...` path. Using the username `mawn` avoids edits; otherwise
-  adjust those files after cloning.
+- **Some paths are machine-specific.** Hyprlock points at
+  `~/Pictures/wallpapers/wallpapers.jpg`, and Spicetify's `prefs_path`
+  assumes a Flatpak Spotify install under `$HOME/.var/app`. Adjust those if
+  your setup differs.
 - **The greeter theme is fetched by the session script** from
   `sddm-astronaut-theme` at a pinned commit; it is not vendored here.
 
 ## Deliberately not tracked
 
-The `.gitignore` is deny-by-default. These are not in the repo on purpose:
+The `.gitignore` is deny-by-default: only the paths re-included near the top
+are versioned, so credentials and machine state stay out of Git by default.
+Not tracked on purpose:
 
-- browser profiles (`mozilla/`), VSCodium caches, Unity/Cemu/WiiU app data
-- `opencode/service.json` (contains a service password)
-- `nothing/mind.env`, `pulse/cookie`, KDE Connect keys
-- `dconf/user`, `fish/fish_variables`, session/telemetry/cache files
-  (the portable dconf dump lives at `dconf/archconf.ini` instead)
+- browser, editor and app profiles/caches (cookies, sessions, local storage)
+- local service credentials and API tokens
+- signing/encryption keys, keyrings and PulseAudio cookies
+- generated machine state such as `dconf/user`, `fish/fish_variables` and the
+  shell's generated `nothing/hypridle.conf`
 - every `*.bak-*` backup created by the rice installers
 
-If you need one of these on a new machine, copy it by hand; do not commit it.
+If you need any of these on a new machine, copy them by hand; do not commit
+them. The portable dconf dump lives at `dconf/archconf.ini` instead.
+
+## Licensing and credits
+
+Original configuration and scripts are MIT-licensed; see `LICENSE`.
+Third-party code and artwork keep their own licenses and are **not** covered
+by that MIT grant. See `NOTICE.md` for the full attribution list, including
+the GPLv3 kitty kitten and the wallpapers, which should be replaced if you do
+not have redistribution rights.
 
 ## Updating the repo
 
@@ -117,5 +127,4 @@ git commit -m "update config"
 git push
 ```
 
-The repo is private, so the new machine needs access to
-`https://github.com/mawn0/archconf.git`.
+The repo is public: `https://github.com/mawn0/archconf`.

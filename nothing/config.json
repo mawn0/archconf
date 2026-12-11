@@ -263,7 +263,7 @@
     "touchpadNaturalScroll": true,
     "touchpadScrollFactor": 0.5,
     "translateLang": "English",
-    "wallpaper": "/home/mawn/.config/quickshell/nothing/assets/wallpaper.png",
+    "wallpaper": "~/.config/quickshell/nothing/assets/wallpaper.png",
     "wallpaperEachScreen": false,
     "wallpaperFill": "crop",
     "wallpaperFolder": "",

@@ -527,14 +527,16 @@ BLOCKS for custom only: text, stat, row, col, grid, button, toggle, field,
 progress, ring, dots, list, icon, image, divider, spacer.
 text.value is an expression: write 'CUPS' not CUPS.
 
-Known live https JSON, no key:
+Live https JSON examples, no key:
   F1 next     https://api.jolpi.ca/ergast/f1/current/next.json
               pick MRData.RaceTable.Races
   FX          https://api.frankfurter.app/latest?from=EUR&to=USD,GBP,JPY  pick rates
-  Weather     https://api.open-meteo.com/v1/forecast?latitude=48.85&longitude=2.35&current=temperature_2m
+  Weather     https://api.open-meteo.com/v1/forecast?latitude=<lat>&longitude=<lon>&current=temperature_2m
               pick current
-  Holidays    https://date.nager.at/api/v3/NextPublicHolidays/FR
+  Holidays    https://date.nager.at/api/v3/NextPublicHolidays/<CC>
   Crypto      https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=eur
+  Replace <lat>/<lon>/<CC> with the user's own coordinates and country
+  code; the placeholders are examples, not a location.
 
 Prefer a face. One focal number. Do not invent APIs.
 """

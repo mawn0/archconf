@@ -147,7 +147,7 @@ OverlayWindow {
         NLabel {
             Layout.fillWidth: true
             text: "Saved to ~/Pictures/Captures  ·  OCR in English "
-                + "(pacman -S tesseract-data-fra for French)"
+                + "(install a tesseract-data-* package for another language)"
             elide: Text.ElideRight
         }
     }

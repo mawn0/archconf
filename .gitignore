@@ -3,6 +3,8 @@
 /*
 !/.gitignore
 !/README.md
+!/LICENSE
+!/NOTICE.md
 !/install
 !/packages/
 !/home/
@@ -44,6 +46,7 @@
 /dconf/user
 /nothing/backups/
 /nothing/mind.env
+/nothing/hypridle.conf
 /fish/fish_variables
 
 # The /home/ and /spicetify/ re-includes above are deliberately broad, so
@@ -55,6 +58,8 @@
 /home/.pypirc
 /home/.*history
 /home/.viminfo
+/home/.config/
+/home/.local/
 /home/.ssh/
 /home/.gnupg/
 /home/.aws/

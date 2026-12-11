@@ -9,7 +9,7 @@
 -- Keyboard layout and variant, detected from $XKB_DEFAULT_LAYOUT, then
 -- /etc/X11/xorg.conf.d/00-keyboard.conf, then localectl. Falls back to
 -- "us". Set it once for the whole system with
---   sudo localectl set-x11-keymap fr azerty
+--   sudo localectl set-x11-keymap us
 -- and everything else picks it up. Override for this session only:
 -- hl.config({
 --     input = {
