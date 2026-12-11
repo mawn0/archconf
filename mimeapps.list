@@ -1,6 +1,8 @@
 [Default Applications]
 x-scheme-handler/discord-460807638964371468=discord-460807638964371468.desktop
 x-scheme-handler/unityhub=unityhub.desktop
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop
+x-scheme-handler/jetbrains=jetbrainsd.desktop
 
 [Added Associations]
 x-scheme-handler/unityhub=unityhub.desktop;

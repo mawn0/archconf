@@ -1,3 +1,11 @@
+# THIS ARCH CONFIG IS A COMBINATION OF NOUGHT, AI AND SOME ATTEMPTS OF ME HALF ASLEEP AT 4AM.
+# DONT JUDGE ME!
+
+
+
+
+
+
 # archconf
 
 My Arch Linux desktop setup: Hyprland + the **Nothing** shell/config, plus the
